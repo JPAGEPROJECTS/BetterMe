@@ -64,20 +64,40 @@ Supabase local: API en `http://127.0.0.1:55421`, Studio en `:55423` y Mailpit (l
 - **La protección de rutas está en `src/proxy.ts`** (`updateSession`). Los datos los protege el RLS. No hace falta comprobar la sesión en cada página.
 - **Formularios:** React 19 resetea `<form action>` tras cada envío, lo que borra lo escrito si hay un error. Usa `onSubmit={submitWithoutReset(action)}` (`src/lib/forms.ts`) junto con `action`.
 - **Next 16 mantiene ocultas en el DOM las rutas visitadas.** En tests de navegador, filtra por elementos visibles.
+- **Formularios de edición:** llevan `key` con sus datos. Al volver desde la caché del router se remontan con los valores nuevos.
+- **Mutaciones:** revalidan todo el árbol (`revalidatePath("/", "layout")`), porque todas las páginas dependen de los mismos datos.
 - **`src/types/database.ts` se genera** con `npm run db:types` tras cada migración. No lo edites a mano.
 - **Puertos de Supabase local: 5542x.** Hay otro proyecto en esta máquina que usa los 5432x por defecto.
 
 ## Estado de las fases
 
-- [x] **Fase 1** (completada 2026-12-14): setup, Auth (email + Google, pendiente de credenciales), perfiles con timezone automática, CRUD de hábitos y cálculo de rachas de ambos tipos, con tests.
-- [ ] **Fase 2**: vista "Hoy", marcar con un toque, registrar recaída con confirmación, detalle con heatmap, PWA (manifest + service worker), diseño mobile-first.
-- [ ] **Fase 3**: Web Push (VAPID), `push_subscriptions`, recordatorios a hora fija (`reminders`).
-- [ ] **Fase 4**: motor de recordatorios inteligentes (Edge Function + pg_cron cada 15 min, `notification_log`, reglas 1 a 5).
-- [ ] **Fase 5**: estadísticas, logros, modo oscuro y Capacitor.
+- [x] **Fase 1** (2026-12-14): setup, Auth (email + Google, pendiente de credenciales), perfiles con timezone automática, CRUD de hábitos y rachas de ambos tipos, con tests.
+- [x] **Fase 2** (2026-12-14): vista Hoy (`/today`), marcar con un toque, recaída con confirmación, detalle con heatmap de 6 meses, PWA (manifest, iconos, `public/sw.js` con modo offline), navegación inferior en móvil.
+- [x] **Fase 3** (2026-12-14): Web Push con VAPID, `push_subscriptions`, `reminders` (uno por hábito, creado por trigger), recordatorios a hora fija, Edge Function `push-dispatch`.
+- [x] **Fase 4** (2026-12-14): motor en SQL `due_notifications` / `claim_notifications` (reglas 1 a 5) + pg_cron cada 15 min → pg_net → `push-dispatch`.
+- [x] **Fase 5** (2026-12-14): Progreso (`/stats`: `habit_stats`, `checks_by_weekday`), logros (`src/lib/achievements.ts`), modo oscuro y proyecto Android con Capacitor.
+
+El detalle de lo hecho y las decisiones tomadas está en [SEGUIMIENTO.md](SEGUIMIENTO.md).
+
+## Notificaciones (cómo funciona)
+
+- `public.due_notifications(p_now)` decide qué avisos tocan en el tramo de 15 min. Tiene en cuenta las horas de silencio, el tope `max_notifs_dia` y el deduplicado por (hábito, tipo, día local).
+- `public.claim_notifications(p_now)` los inserta en `notification_log`; el `unique` evita duplicados aunque dos ejecuciones se solapen.
+- `supabase/functions/push-dispatch`:
+  - Con la cabecera `x-cron-secret`, envía lo que se ha reclamado.
+  - Con el token del usuario, envía una notificación de prueba.
+  - Borra las suscripciones que devuelven 404 o 410.
+- pg_cron llama a `invoke_push_dispatch()`, que lee `push_dispatch_url` y `cron_secret` de Vault. En local se configuran con `bash scripts/setup-local-cron.sh`, después de cada `db reset`.
+- **Secretos:**
+  - La clave VAPID privada solo vive en los secretos de la función (`supabase/functions/.env` en local).
+  - La pública va en `NEXT_PUBLIC_VAPID_PUBLIC_KEY`.
+- **Para probar push:** Chrome no permite push en incógnito ni en el Chromium de Playwright. Usa Chrome real con un perfil persistente.
 
 ### Pendientes y notas
 
 - Fase 1, verificado: 60 tests pgTAP, 10 de Vitest, lint, typecheck, build y un recorrido completo en navegador (registro → hábitos → checks → recaída → borrar → login → aviso de timezone).
+- **Capacitor:** el push nativo no está hecho. En la WebView de Android no hay Web Push; haría falta `@capacitor/push-notifications` + FCM y guardar el token como otro tipo de suscripción.
+- **Iconos nativos:** los de Android son los de Capacitor por defecto. Se pueden generar con `@capacitor/assets` a partir de `public/icons/icon.svg`.
 - No hay `seed.sql`. En local te registras desde `/signup`; la confirmación de email está desactivada en `config.jsonc`.
 
 - Google OAuth: crear las credenciales en Google Cloud, rellenar `SUPABASE_AUTH_EXTERNAL_GOOGLE_*` y poner `enabled: true` en `supabase/config.jsonc` (y en el dashboard del proyecto remoto).

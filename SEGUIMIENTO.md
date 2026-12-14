@@ -55,18 +55,21 @@ _Última actualización: 2026-12-14_
 - [x] Prueba de extremo a extremo: cron → `claim_notifications` → push real (`sent: 1`) y la segunda ejecución no repite
 - [x] Commit
 
-## Fase 5: estadísticas, logros, modo oscuro y Capacitor 🟡
+## Fase 5: estadísticas, logros, modo oscuro y Capacitor ✅
 
 - [x] Modo oscuro (tokens CSS que invierten `slate`, script sin parpadeo, selector en Ajustes)
-- [ ] Página **Progreso** (`/stats`): % de cumplimiento a 30 días, totales, día de la semana
-- [ ] Logros (calculados a partir de las estadísticas, con tests)
-- [ ] Capacitor (Android): configuración, `cap add android`, documentación de push nativo
-- [ ] Revisión visual en oscuro
+- [x] SQL `habit_completion_at`, `habit_stats` y `checks_by_weekday`, con 10 tests pgTAP
+- [x] Página **Progreso** (`/stats`): cumplimiento a 30 días, mejor racha, marcas, días sin recaer, gráfico por día de la semana
+- [x] 11 logros (`src/lib/achievements.ts`) con tests de Vitest
+- [x] Capacitor: `capacitor.config.ts` (carga la URL desplegada), proyecto `android/`, scripts `cap:sync` y `cap:open`
 
-## Cierre
+## Pendientes conocidos
 
-- [ ] Actualizar CLAUDE.md y README (despliegue en Vercel y Supabase remoto, secretos y Vault en producción)
-- [ ] Pasada final: tests, lint, typecheck, build y prueba completa en navegador
+- [ ] Recorrido en navegador de `/stats` y del modo oscuro. El servidor de pruebas se cerró por falta de memoria del sistema; sí pasan build, tipos, lint y tests.
+- [ ] Credenciales de Google OAuth (botón listo, proveedor desactivado en `config.jsonc`)
+- [ ] Proyecto Supabase remoto + despliegue en Vercel (pasos en el README)
+- [ ] Push nativo en Android (`@capacitor/push-notifications` + FCM); la WebView no admite Web Push
+- [ ] Iconos y splash nativos con `@capacitor/assets`
 
 ## Decisiones tomadas sin preguntar
 
