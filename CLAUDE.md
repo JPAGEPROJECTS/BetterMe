@@ -23,7 +23,7 @@ App multiusuario de rachas de hábitos buenos (`build`) y malos (`quit`). Funcio
 | `npm test` | Tests de Vitest |
 | `npm run lint` / `npm run typecheck` | Lint y tipos |
 
-Supabase local: API en `http://127.0.0.1:54321`, Studio en `:54323` y Mailpit (los emails de confirmación) en `:54324`.
+Supabase local: API en `http://127.0.0.1:55421`, Studio en `:55423` y Mailpit (los emails de confirmación) en `:55424`.
 
 ## Conceptos y reglas de dominio
 
