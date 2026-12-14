@@ -3,7 +3,7 @@
 Registro vivo de lo hecho y lo pendiente, para poder retomar en cualquier momento.
 El contexto estable del proyecto está en [CLAUDE.md](CLAUDE.md); aquí va el estado del día a día.
 
-_Última actualización: 2026-12-14_
+_Última actualización: 2026-12-14 (despliegue en curso)_
 
 ## Cómo retomar
 
@@ -63,11 +63,28 @@ _Última actualización: 2026-12-14_
 - [x] 11 logros (`src/lib/achievements.ts`) con tests de Vitest
 - [x] Capacitor: `capacitor.config.ts` (carga la URL desplegada), proyecto `android/`, scripts `cap:sync` y `cap:open`
 
+## Despliegue 🟡 (en curso)
+
+- [x] Código en GitHub: https://github.com/JPAGEPROJECTS/BetterMe (rama `main`), sin secretos versionados
+- [x] Proyecto Supabase en la nube creado por el usuario: ref `yjhnaxnglurcairnqtir`
+- [x] Secretos de producción generados, distintos de los locales y fuera de git:
+  - `supabase/functions/.env.production`: claves VAPID y `CRON_SECRET` de producción
+  - `.env.production.local`: URL, publishable key y clave VAPID pública, para Vercel
+- [ ] **Esperando al usuario:** `npx supabase login` + `npx supabase link --project-ref yjhnaxnglurcairnqtir` en su propia terminal. La CLI aquí no tiene TTY y la sesión actual es de otra cuenta (org JPAGEPROJECTS).
+- [ ] `npx supabase db push`: las 9 migraciones
+- [ ] `npx supabase functions deploy push-dispatch --no-verify-jwt`
+- [ ] `npx supabase secrets set --env-file supabase/functions/.env.production`
+- [ ] Vault en producción: `push_dispatch_url` = `https://yjhnaxnglurcairnqtir.supabase.co/functions/v1/push-dispatch` y `cron_secret`
+- [ ] Verificar en la nube: el cron llama a la función, RLS y registro
+- [ ] Vercel: `npx vercel login` (el usuario, en su terminal), variables de `.env.production.local` y `NEXT_PUBLIC_SITE_URL`
+- [ ] Supabase Auth: Site URL y redirect `https://<dominio>/auth/callback`
+- [ ] **El usuario debe rotar la secret key de Supabase**: se pegó en el chat el 2026-12-14. La app no la usa.
+- [ ] Email de contacto para `VAPID_SUBJECT` (de momento `admin@betterme.local`)
+
 ## Pendientes conocidos
 
 - [ ] Recorrido en navegador de `/stats` y del modo oscuro. El servidor de pruebas se cerró por falta de memoria del sistema; sí pasan build, tipos, lint y tests.
 - [ ] Credenciales de Google OAuth (botón listo, proveedor desactivado en `config.jsonc`)
-- [ ] Proyecto Supabase remoto + despliegue en Vercel (pasos en el README)
 - [ ] Push nativo en Android (`@capacitor/push-notifications` + FCM); la WebView no admite Web Push
 - [ ] Iconos y splash nativos con `@capacitor/assets`
 
