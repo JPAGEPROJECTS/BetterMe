@@ -90,7 +90,7 @@ isOneToOne: false
           Views: {
             "habit_streaks": {
                   Row: {
-                    "best_streak": number | null,"completado_hoy": boolean | null,"current_streak": number | null,"habit_id": string,"hoy": string | null,"tipo": Database["public"]['Enums']["habit_type"],"ultima_recaida": string | null,"user_id": string
+                    "best_streak": number | null,"checks_semana": number | null,"completado_hoy": boolean | null,"current_streak": number | null,"habit_id": string,"hoy": string | null,"pendiente_hoy": boolean | null,"programado_hoy": boolean | null,"tipo": Database["public"]['Enums']["habit_type"],"ultima_recaida": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Relationships: [
