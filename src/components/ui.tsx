@@ -5,7 +5,7 @@ export function Button({ className = "", variant = "primary", ...props }: Compon
 }) {
   const styles = {
     primary: "bg-emerald-600 text-white hover:bg-emerald-700",
-    secondary: "bg-white text-slate-800 ring-1 ring-slate-300 hover:bg-slate-50",
+    secondary: "bg-surface text-slate-800 ring-1 ring-slate-300 hover:bg-slate-50",
     danger: "bg-rose-600 text-white hover:bg-rose-700",
     ghost: "text-slate-600 hover:bg-slate-100",
   }[variant];
@@ -30,7 +30,7 @@ export function Field({ label, error, children }: { label: string; error?: strin
 }
 
 export const inputClass =
-  "min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-base outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200";
+  "min-h-11 w-full rounded-xl border border-slate-300 bg-surface px-3 text-base outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200";
 
 export function FormError({ message }: { message?: string }) {
   if (!message) return null;

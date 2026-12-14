@@ -3,7 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { env } from "@/lib/env";
 import type { Database } from "@/types/database";
 
-const PUBLIC_PATHS = ["/login", "/signup", "/auth"];
+const PUBLIC_PATHS = ["/login", "/signup", "/auth", "/offline"];
 
 // Refresca la sesión de Supabase en cada petición y protege las rutas privadas.
 export async function updateSession(request: NextRequest) {
@@ -38,7 +38,7 @@ export async function updateSession(request: NextRequest) {
 
   if (isLoggedIn && (pathname === "/login" || pathname === "/signup")) {
     const url = request.nextUrl.clone();
-    url.pathname = "/habits";
+    url.pathname = "/today";
     url.search = "";
     return NextResponse.redirect(url);
   }

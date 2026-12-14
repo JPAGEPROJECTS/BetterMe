@@ -20,7 +20,7 @@ async function SettingsContent() {
   return (
     <div className="flex flex-col gap-5">
       <h1 className="text-2xl font-bold">Ajustes</h1>
-      <div className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+      <div className="rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-slate-200">
         <ProfileForm nombre={profile?.nombre ?? null} timezone={profile?.timezone ?? "UTC"} timezones={timezones} />
       </div>
     </div>

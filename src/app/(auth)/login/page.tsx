@@ -17,7 +17,7 @@ async function LoginContent({ searchParams }: { searchParams: PageProps<"/login"
   const { next, error } = await searchParams;
   const nextPath = typeof next === "string" ? next : undefined;
   return (
-    <div className="flex flex-col gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+    <div className="flex flex-col gap-4 rounded-2xl bg-surface p-5 shadow-sm ring-1 ring-slate-200">
       {error && (
         <p role="alert" className="rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-700">
           {error === "google" ? "No se pudo iniciar sesión con Google." : "El enlace no es válido o ha caducado."}

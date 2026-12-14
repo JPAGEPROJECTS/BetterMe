@@ -14,7 +14,7 @@ const credentials = z.object({
 });
 
 function safeNext(next: FormDataEntryValue | null) {
-  return typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : "/habits";
+  return typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : "/today";
 }
 
 async function siteUrl() {
@@ -61,7 +61,7 @@ export async function signUp(_prev: ActionState, form: FormData): Promise<Action
     return { error: error.code === "user_already_exists" ? "Ya existe una cuenta con ese email." : error.message };
   }
   if (!data.session) return { ok: true }; // Hay que confirmar el email.
-  redirect("/habits");
+  redirect("/today");
 }
 
 export async function signInWithGoogle(form: FormData) {

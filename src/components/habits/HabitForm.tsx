@@ -29,7 +29,7 @@ export function HabitForm({ action, habit, today }: { action: Action; habit?: Ha
         ] as const).map(([value, title, hint]) => (
           <label
             key={value}
-            className={`cursor-pointer rounded-xl p-3 ring-1 ${tipo === value ? "bg-emerald-50 ring-2 ring-emerald-500" : "bg-white ring-slate-300"}`}
+            className={`cursor-pointer rounded-xl p-3 ring-1 ${tipo === value ? "bg-emerald-50 ring-2 ring-emerald-500" : "bg-surface ring-slate-300"}`}
           >
             <input type="radio" name="tipo" value={value} checked={tipo === value} onChange={() => setTipo(value)} className="sr-only" />
             <span className="block font-medium">{title}</span>
@@ -65,7 +65,7 @@ export function HabitForm({ action, habit, today }: { action: Action; habit?: Ha
                 {WEEKDAYS.map((d) => (
                   <label key={d.value} className="flex-1">
                     <input type="checkbox" name="dias_semana" value={d.value} defaultChecked={habit?.dias_semana?.includes(d.value) ?? d.value <= 5} className="peer sr-only" />
-                    <span title={d.name} className="flex h-11 cursor-pointer items-center justify-center rounded-xl bg-white font-medium ring-1 ring-slate-300 peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:ring-emerald-600 peer-focus-visible:ring-2">
+                    <span title={d.name} className="flex h-11 cursor-pointer items-center justify-center rounded-xl bg-surface font-medium ring-1 ring-slate-300 peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:ring-emerald-600 peer-focus-visible:ring-2">
                       {d.label}
                     </span>
                   </label>

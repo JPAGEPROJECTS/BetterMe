@@ -9,7 +9,7 @@ export function HabitActions({ habitId, archivado }: { habitId: string; archivad
   const [pending, startTransition] = useTransition();
   return (
     <div className="flex flex-wrap gap-2">
-      <Link href={`/habits/${habitId}/edit`} className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-medium ring-1 ring-slate-300 hover:bg-slate-50">
+      <Link href={`/habits/${habitId}/edit`} className="inline-flex min-h-11 items-center rounded-xl bg-surface px-4 text-sm font-medium ring-1 ring-slate-300 hover:bg-slate-50">
         Editar
       </Link>
       <Button variant="secondary" disabled={pending} onClick={() => startTransition(async () => { await setArchived(habitId, !archivado); })}>

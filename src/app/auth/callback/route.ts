@@ -5,8 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 // Destino de OAuth (Google) y de los enlaces de confirmación de email.
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
-  const nextParam = searchParams.get("next") ?? "/habits";
-  const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/habits";
+  const nextParam = searchParams.get("next") ?? "/today";
+  const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/today";
 
   const supabase = await createClient();
   const code = searchParams.get("code");

@@ -5,7 +5,7 @@ import { StreakBadge } from "./StreakBadge";
 
 export function HabitCard({ habit, streak }: { habit: Habit; streak?: HabitStreak }) {
   return (
-    <li className="flex items-center gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
+    <li className="flex items-center gap-3 rounded-2xl bg-surface p-4 shadow-sm ring-1 ring-slate-200">
       <span
         className="flex size-11 shrink-0 items-center justify-center rounded-xl text-xl"
         style={{ backgroundColor: `${habit.color}22` }}
