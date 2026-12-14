@@ -27,7 +27,7 @@ export function CheckButton({ habitId, checked, color, fecha, label }: {
           setError(r.error);
         })
       }
-      className="flex size-11 shrink-0 items-center justify-center rounded-full border-2 text-lg font-bold transition active:scale-95"
+      className="flex size-9 shrink-0 items-center justify-center rounded-full border-2 text-base sm:size-11 sm:text-lg font-bold transition active:scale-95"
       style={optimistic ? { backgroundColor: color, borderColor: color, color: "white" } : { borderColor: color }}
     >
       {optimistic ? "✓" : ""}
