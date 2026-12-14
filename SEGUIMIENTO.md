@@ -1,0 +1,80 @@
+# Seguimiento del trabajo
+
+Registro vivo de lo hecho y lo pendiente, para poder retomar en cualquier momento.
+El contexto estable del proyecto está en [CLAUDE.md](CLAUDE.md); aquí va el estado del día a día.
+
+_Última actualización: 2026-12-14_
+
+## Cómo retomar
+
+1. Docker en marcha → `npm run db:start` (Supabase local, puertos 5542x).
+2. `bash scripts/setup-local-cron.sh` (secretos de Vault para pg_cron; solo hace falta tras un `db reset`).
+3. `npm run dev` → http://localhost:3000.
+4. Verificar: `npm run db:test`, `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`.
+5. `git log --oneline` para ver el último paso hecho y seguir con la lista de abajo.
+
+## Fase 1: setup, Auth, perfiles, CRUD y rachas ✅
+
+- [x] Proyecto Next.js 16 + Tailwind 4 + Supabase CLI
+- [x] Migraciones `profiles`, `habits`, `habit_checks`, `relapses` con RLS
+- [x] Funciones de rachas (`build_streaks_at`, `quit_streaks_at`) y vista `habit_streaks`
+- [x] Auth email + botón de Google, callback, proxy de sesión
+- [x] Timezone automática (alta por email y `TimezoneSync` para Google)
+- [x] CRUD de hábitos, marcar días y registrar recaídas
+- [x] Tests pgTAP (rachas, timezones, RLS) + Vitest (validación) + prueba en navegador
+
+## Fase 2: interfaz y PWA ✅
+
+- [x] Columnas de "hoy" en `habit_streaks` (`programado_hoy`, `pendiente_hoy`, `checks_semana`) con tests
+- [x] Vista **Hoy**: progreso del día, marcar con un toque, recaída con confirmación
+- [x] Navegación inferior en móvil y superior en escritorio
+- [x] Detalle: racha actual y mejor, última semana editable, **heatmap de 6 meses**, borrar recaídas
+- [x] Vista `relapses_local` (fecha local de cada recaída)
+- [x] PWA: `manifest.ts`, iconos (192, 512, maskable, apple), `sw.js` con página offline
+- [x] Cabeceras de seguridad
+- [x] Prueba en navegador: Hoy, heatmap, manifest, service worker y modo offline
+
+## Fase 3: Web Push y hora fija ✅
+
+- [x] Migración `push_subscriptions`, `reminders` (uno por hábito, creado por trigger) y `notification_log`, con RLS
+- [x] RPC `save_push_subscription` (reasigna el endpoint si cambia de cuenta)
+- [x] Edge Function `push-dispatch` (modo cron con `x-cron-secret` y modo prueba con el token del usuario; borra las suscripciones 404/410)
+- [x] pg_cron cada 15 min → `invoke_push_dispatch()` → pg_net → función (verificado en local)
+- [x] Claves VAPID en `.env.local` y `supabase/functions/.env` (git las ignora)
+- [x] Ajustes: activar o desactivar push, enviar prueba, horas de silencio, máximo diario
+- [x] Formulario de hábito: hora fija + casilla de recordatorios inteligentes
+- [x] Fallo corregido: las mutaciones revalidan todo el árbol (la edición mostraba datos antiguos)
+- [x] Prueba con Chrome real: suscripción, envío de prueba (aceptado por el servicio push de Google) y desactivar
+- [x] Commits de la fase 3
+- Nota: Chrome no admite push en incógnito ni en el Chromium de Playwright (sin claves de Google); para pruebas automáticas, usa Chrome del sistema con un perfil persistente.
+
+## Fase 4: recordatorios inteligentes ✅
+
+- [x] Motor en SQL: `due_notifications(p_now)` y `claim_notifications(p_now)` con las reglas 1 a 5 y la hora fija
+- [x] 31 tests pgTAP del motor (cada regla, silencio, tope diario, deduplicado, zonas horarias)
+- [x] Prueba de extremo a extremo: cron → `claim_notifications` → push real (`sent: 1`) y la segunda ejecución no repite
+- [x] Commit
+
+## Fase 5: estadísticas, logros, modo oscuro y Capacitor 🟡
+
+- [x] Modo oscuro (tokens CSS que invierten `slate`, script sin parpadeo, selector en Ajustes)
+- [ ] Página **Progreso** (`/stats`): % de cumplimiento a 30 días, totales, día de la semana
+- [ ] Logros (calculados a partir de las estadísticas, con tests)
+- [ ] Capacitor (Android): configuración, `cap add android`, documentación de push nativo
+- [ ] Revisión visual en oscuro
+
+## Cierre
+
+- [ ] Actualizar CLAUDE.md y README (despliegue en Vercel y Supabase remoto, secretos y Vault en producción)
+- [ ] Pasada final: tests, lint, typecheck, build y prueba completa en navegador
+
+## Decisiones tomadas sin preguntar
+
+- "X veces por semana": la racha cuenta los días marcados; la semana va de lunes a domingo.
+- Se pueden marcar hasta 7 días atrás.
+- Supabase solo en local hasta que haya un proyecto remoto.
+- La regla 2 (racha en riesgo) se evalúa a las 22:00 locales. En hábitos X/semana solo avisa si hoy es imprescindible para cumplir la semana.
+- La regla 4 usa franjas de 2 h con al menos 3 recaídas y al menos el 50 % del total de los últimos 90 días; avisa 1 h antes.
+- Prioridad cuando se llega al tope diario: racha en riesgo > horas de riesgo > hora fija > adaptativo > hito.
+- Las horas de silencio se aplican a todos los avisos, también a los de hora fija.
+- Los hitos se envían siempre; las reglas 1, 2 y 4 solo si el hábito tiene activados los recordatorios inteligentes (vienen activados por defecto).
