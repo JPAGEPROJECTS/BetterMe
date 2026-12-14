@@ -11,7 +11,9 @@ type Action = (prev: ActionState, form: FormData) => Promise<ActionState>;
 
 const COLORS = ["#10b981", "#3b82f6", "#8b5cf6", "#ec4899", "#f97316", "#eab308", "#64748b"];
 
-export function HabitForm({ action, habit, today }: { action: Action; habit?: Habit; today: string }) {
+type Reminder = { hora_fija: string | null; inteligente: boolean };
+
+export function HabitForm({ action, habit, reminder, today }: { action: Action; habit?: Habit; reminder?: Reminder | null; today: string }) {
   const [state, formAction, pending] = useActionState(action, {});
   const [tipo, setTipo] = useState<Habit["tipo"]>(habit?.tipo ?? "build");
   const [frecuencia, setFrecuencia] = useState<Habit["frecuencia"]>(habit?.frecuencia ?? "daily");
@@ -103,6 +105,24 @@ export function HabitForm({ action, habit, today }: { action: Action; habit?: Ha
             />
           ))}
         </div>
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-3 rounded-2xl bg-surface p-4 ring-1 ring-slate-200">
+        <legend className="px-1 text-sm font-medium text-slate-700">🔔 Recordatorios</legend>
+        <Field label="A una hora fija (opcional)" error={fe.hora_fija}>
+          <input type="time" name="hora_fija" defaultValue={reminder?.hora_fija?.slice(0, 5) ?? ""} className={inputClass} />
+        </Field>
+        <label className="flex items-start gap-3 text-sm">
+          <input type="checkbox" name="inteligente" defaultChecked={reminder?.inteligente ?? true} className="mt-0.5 size-5 accent-emerald-600" />
+          <span>
+            <span className="block font-medium">Recordatorios inteligentes</span>
+            <span className="block text-xs text-slate-500">
+              {tipo === "build"
+                ? "Te avisamos antes de la hora a la que sueles hacerlo y cuando tu racha esté en riesgo."
+                : "Te enviamos ánimo antes de las horas en que sueles recaer."}
+            </span>
+          </span>
+        </label>
       </fieldset>
 
       <FormError message={state.error} />

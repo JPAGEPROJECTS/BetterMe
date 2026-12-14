@@ -17,7 +17,8 @@ export async function registerRelapse(_prev: ActionState, form: FormData): Promi
   const { error } = await supabase.from("relapses").insert(parsed.data);
   if (error) return { error: dbErrorMessage(error) };
 
-  revalidatePath("/habits");
+  // Todos los datos son del usuario: se invalida el árbol entero (Hoy, Hábitos, detalle, edición, Progreso).
+  revalidatePath("/", "layout");
   revalidatePath(`/habits/${parsed.data.habit_id}`);
   return { ok: true };
 }
@@ -27,7 +28,7 @@ export async function deleteRelapse(relapseId: string, habitId: string): Promise
   const supabase = await createClient();
   const { error } = await supabase.from("relapses").delete().eq("id", relapseId);
   if (error) return { error: dbErrorMessage(error) };
-  revalidatePath("/habits");
-  revalidatePath(`/habits/${habitId}`);
+  // Todos los datos son del usuario: se invalida el árbol entero (Hoy, Hábitos, detalle, edición, Progreso).
+  revalidatePath("/", "layout");
   return { ok: true };
 }

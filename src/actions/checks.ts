@@ -19,7 +19,7 @@ export async function toggleCheck(habitId: string, fecha?: string): Promise<Acti
   });
   if (error) return { error: dbErrorMessage(error) };
 
-  revalidatePath("/habits");
-  revalidatePath(`/habits/${habitId}`);
+  // Todos los datos son del usuario: se invalida el árbol entero (Hoy, Hábitos, detalle, edición, Progreso).
+  revalidatePath("/", "layout");
   return { ok: true, checked: data };
 }
