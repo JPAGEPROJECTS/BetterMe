@@ -58,15 +58,27 @@ Supabase local: API en `http://127.0.0.1:55421`, Studio en `:55423` y Mailpit (l
 - Secretos solo en `.env.local`. `.env.example` documenta las variables y `src/lib/env.ts` las valida.
 - Commits pequeños, en español, con prefijo convencional (`feat`, `fix`, `chore`, `test`, `docs`…).
 
+## Particularidades técnicas (aprendidas en la fase 1)
+
+- **Cache Components está activo** (`next.config.ts`). Cualquier lectura de cookies, sesión, `params` o `searchParams` debe ir tras `<Suspense>`, o la build falla. Patrón: la página exportada es síncrona y envuelve un componente async interno (`<Suspense fallback={<PageSkeleton />}>`). El layout `(app)` es estático y solo `ProfileTimezone` lee la sesión.
+- **La protección de rutas está en `src/proxy.ts`** (`updateSession`). Los datos los protege el RLS. No hace falta comprobar la sesión en cada página.
+- **Formularios:** React 19 resetea `<form action>` tras cada envío, lo que borra lo escrito si hay un error. Usa `onSubmit={submitWithoutReset(action)}` (`src/lib/forms.ts`) junto con `action`.
+- **Next 16 mantiene ocultas en el DOM las rutas visitadas.** En tests de navegador, filtra por elementos visibles.
+- **`src/types/database.ts` se genera** con `npm run db:types` tras cada migración. No lo edites a mano.
+- **Puertos de Supabase local: 5542x.** Hay otro proyecto en esta máquina que usa los 5432x por defecto.
+
 ## Estado de las fases
 
-- [ ] **Fase 1** (en curso): setup, Auth (email + Google, pendiente de credenciales), perfiles con timezone automática, CRUD de hábitos y cálculo de rachas de ambos tipos, con tests.
+- [x] **Fase 1** (completada 2026-12-14): setup, Auth (email + Google, pendiente de credenciales), perfiles con timezone automática, CRUD de hábitos y cálculo de rachas de ambos tipos, con tests.
 - [ ] **Fase 2**: vista "Hoy", marcar con un toque, registrar recaída con confirmación, detalle con heatmap, PWA (manifest + service worker), diseño mobile-first.
 - [ ] **Fase 3**: Web Push (VAPID), `push_subscriptions`, recordatorios a hora fija (`reminders`).
 - [ ] **Fase 4**: motor de recordatorios inteligentes (Edge Function + pg_cron cada 15 min, `notification_log`, reglas 1 a 5).
 - [ ] **Fase 5**: estadísticas, logros, modo oscuro y Capacitor.
 
 ### Pendientes y notas
+
+- Fase 1, verificado: 60 tests pgTAP, 10 de Vitest, lint, typecheck, build y un recorrido completo en navegador (registro → hábitos → checks → recaída → borrar → login → aviso de timezone).
+- No hay `seed.sql`. En local te registras desde `/signup`; la confirmación de email está desactivada en `config.jsonc`.
 
 - Google OAuth: crear las credenciales en Google Cloud, rellenar `SUPABASE_AUTH_EXTERNAL_GOOGLE_*` y poner `enabled: true` en `supabase/config.jsonc` (y en el dashboard del proyecto remoto).
 - Todavía no hay un proyecto remoto de Supabase enlazado. Cuando lo haya: `npx supabase link` y `npx supabase db push`.
