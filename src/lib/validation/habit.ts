@@ -78,9 +78,33 @@ export const relapseInputSchema = z.object({
   nota: z.string().trim().max(500, "Máximo 500 caracteres").optional().transform((v) => v || null),
 });
 
+const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/, "Hora no válida");
+
 export const profileInputSchema = z.object({
   nombre: z.string().trim().max(80).optional().transform((v) => v || null),
   timezone: z.string().refine(isValidTimeZone, "Zona horaria no válida"),
+  quiet_start: hhmm.optional(),
+  quiet_end: hhmm.optional(),
+  max_notifs_dia: z.coerce.number().int().min(0, "Mínimo 0").max(20, "Máximo 20").optional(),
+});
+
+/** Recordatorio de un hábito: hora fija opcional y reglas inteligentes on/off. */
+export const reminderInputSchema = z.object({
+  hora_fija: hhmm.optional().transform((v) => v ?? null),
+  inteligente: z.boolean(),
+});
+
+export function reminderFormToObject(form: FormData) {
+  const hora = form.get("hora_fija");
+  return {
+    hora_fija: typeof hora === "string" && hora !== "" ? hora : undefined,
+    inteligente: form.get("inteligente") === "on",
+  };
+}
+
+export const pushSubscriptionSchema = z.object({
+  endpoint: z.url().startsWith("https://"),
+  keys: z.object({ p256dh: z.string().min(1).max(200), auth: z.string().min(1).max(100) }),
 });
 
 export function isValidTimeZone(tz: string): boolean {

@@ -15,6 +15,9 @@ export async function updateProfile(_prev: ActionState, form: FormData): Promise
   const parsed = profileInputSchema.safeParse({
     nombre: form.get("nombre") ?? undefined,
     timezone: form.get("timezone"),
+    quiet_start: form.get("quiet_start") || undefined,
+    quiet_end: form.get("quiet_end") || undefined,
+    max_notifs_dia: form.get("max_notifs_dia") || undefined,
   });
   if (!parsed.success) return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
 

@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { habitFormToObject, habitInputSchema, isValidTimeZone, profileInputSchema } from "./habit";
+import {
+  habitFormToObject,
+  habitInputSchema,
+  isValidTimeZone,
+  profileInputSchema,
+  pushSubscriptionSchema,
+  reminderFormToObject,
+  reminderInputSchema,
+} from "./habit";
 
 describe("habitInputSchema", () => {
   it("normaliza un hábito diario", () => {
@@ -65,5 +73,27 @@ describe("timezones", () => {
     expect(isValidTimeZone("Pacific/Kiritimati")).toBe(true);
     expect(isValidTimeZone("Marte/Olympus")).toBe(false);
     expect(profileInputSchema.safeParse({ timezone: "Europe/Madrid" }).success).toBe(true);
+  });
+});
+
+describe("recordatorios y notificaciones", () => {
+  it("hora fija opcional y casilla de inteligentes", () => {
+    const f = new FormData();
+    f.set("hora_fija", "08:30");
+    f.set("inteligente", "on");
+    expect(reminderInputSchema.parse(reminderFormToObject(f))).toEqual({ hora_fija: "08:30", inteligente: true });
+    expect(reminderInputSchema.parse(reminderFormToObject(new FormData()))).toEqual({ hora_fija: null, inteligente: false });
+    expect(reminderInputSchema.safeParse({ hora_fija: "25:00", inteligente: true }).success).toBe(false);
+  });
+
+  it("valida horas de silencio y tope diario", () => {
+    expect(profileInputSchema.safeParse({ timezone: "UTC", quiet_start: "22:00", quiet_end: "07:30", max_notifs_dia: "3" }).success).toBe(true);
+    expect(profileInputSchema.safeParse({ timezone: "UTC", max_notifs_dia: "50" }).success).toBe(false);
+  });
+
+  it("solo acepta suscripciones push https", () => {
+    const keys = { p256dh: "abc", auth: "def" };
+    expect(pushSubscriptionSchema.safeParse({ endpoint: "https://fcm.googleapis.com/x", keys }).success).toBe(true);
+    expect(pushSubscriptionSchema.safeParse({ endpoint: "http://evil.local/x", keys }).success).toBe(false);
   });
 });

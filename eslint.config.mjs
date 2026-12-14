@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Código Deno (Edge Functions) y proyectos nativos de Capacitor.
+    "supabase/functions/**",
+    "android/**",
+    "ios/**",
   ]),
 ]);
 
