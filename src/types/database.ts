@@ -196,6 +196,11 @@ isOneToOne: false
               "best_streak": number,"current_streak": number
             }[]
                            },
+"checks_by_weekday":
+{ Args: { "p_days"?: number }; Returns: {
+              "dia": number,"total": number
+            }[]
+                           },
 "claim_notifications":
 { Args: { "p_now"?: string }; Returns: {
               "body": string,"habit_id": string,"tipo": string,"title": string,"url": string,"user_id": string
@@ -204,6 +209,16 @@ isOneToOne: false
 "due_notifications":
 { Args: { "p_now"?: string }; Returns: {
               "body": string,"fecha_local": string,"habit_id": string,"prioridad": number,"tipo": string,"title": string,"url": string,"user_id": string
+            }[]
+                           },
+"habit_completion_at":
+{ Args: { "p_days"?: number,"p_habit_id": string,"p_today": string }; Returns: {
+              "hechos": number,"programados": number
+            }[]
+                           },
+"habit_stats":
+{ Args: { "p_days"?: number }; Returns: {
+              "best_streak": number,"current_streak": number,"habit_id": string,"hechos": number,"programados": number,"recaidas_periodo": number,"recaidas_total": number,"tipo": Database["public"]['Enums']["habit_type"],"total_checks": number
             }[]
                            },
 "habit_streaks_at":
