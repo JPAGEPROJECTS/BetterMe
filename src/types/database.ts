@@ -96,6 +96,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"relapses_local": {
+                  Row: {
+                    "fecha_local": string | null,"habit_id": string,"id": string,"nota": string | null,"ocurrido_en": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "fecha_local"?: never,"habit_id"?: string | null,"id"?: string | null,"nota"?: string | null,"ocurrido_en"?: string | null,"user_id"?: string | null
+                         }
+                        Update: {
+                           "fecha_local"?: never,"habit_id"?: string | null,"id"?: string | null,"nota"?: string | null,"ocurrido_en"?: string | null,"user_id"?: string | null
+                         }
+                        Relationships: [
+                    {
+      foreignKeyName: "relapses_habit_fk"
+      columns: ["habit_id","user_id"]
+isOneToOne: false
+      referencedRelation: "habit_streaks"
+      referencedColumns: ["habit_id","user_id"]
+    },{
+      foreignKeyName: "relapses_habit_fk"
+      columns: ["habit_id","user_id"]
+isOneToOne: false
+      referencedRelation: "habits"
+      referencedColumns: ["id","user_id"]
+    }
+                  ]
                 }
           }
           Functions: {

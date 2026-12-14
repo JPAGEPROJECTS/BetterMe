@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(19);
+select plan(21);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000d1', 'a@test.dev'),
@@ -41,6 +41,9 @@ select throws_ok($$ update habits set user_id = '00000000-0000-0000-0000-0000000
 select throws_ok($$ update habits set tipo = 'quit' where id = '00000000-0000-0000-0000-00000000d0a1' $$,
   '42501', null, 'tipo no se puede modificar');
 
+select lives_ok($$ insert into relapses (habit_id) values ('00000000-0000-0000-0000-00000000d0a2') $$,
+  'A registra una recaída en su hábito quit');
+
 -- ── Usuario B no ve ni toca nada de A ───────────────────
 select pg_temp.login('00000000-0000-0000-0000-0000000000d2');
 
@@ -48,6 +51,7 @@ select is((select count(*) from habits), 0::bigint, 'B no ve los hábitos de A')
 select is((select count(*) from habit_checks), 0::bigint, 'B no ve los checks de A');
 select is((select count(*) from habit_streaks), 0::bigint, 'B no ve las rachas de A');
 select is((select count(*) from profiles), 1::bigint, 'B solo ve su propio perfil');
+select is((select count(*) from relapses_local), 0::bigint, 'B no ve las recaídas de A (vista local)');
 
 select throws_ok($$ insert into habit_checks (habit_id, fecha)
                     values ('00000000-0000-0000-0000-00000000d0a1', current_date) $$,
