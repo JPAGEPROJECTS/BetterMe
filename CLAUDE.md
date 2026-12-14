@@ -1,0 +1,72 @@
+# BetterMe: rachas de hábitos con recordatorios inteligentes
+
+@AGENTS.md
+
+App multiusuario de rachas de hábitos buenos (`build`) y malos (`quit`). Funciona como web y como PWA instalable. Más adelante se empaquetará con Capacitor.
+
+## Stack
+
+- Next.js 16 (App Router, `src/`), TypeScript y Tailwind CSS 4. **Ojo:** en Next 16, `middleware` se llama `proxy` (`src/proxy.ts`). Consulta `node_modules/next/dist/docs/` antes de usar cualquier API de Next.
+- Supabase: Auth (email + Google), Postgres 17, RLS, Edge Functions y pg_cron (fase 4).
+- `@supabase/ssr` para la sesión con cookies, `zod` para validar y `vitest` para los tests de TS.
+- Deploy en Vercel. Las migraciones se gestionan con la Supabase CLI en `supabase/migrations`.
+
+## Comandos
+
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Servidor de desarrollo |
+| `npm run db:start` / `db:stop` | Levanta o para Supabase local (necesita Docker) |
+| `npm run db:reset` | Recrea la BD local desde las migraciones y `seed.sql` |
+| `npm run db:test` | Tests pgTAP (`supabase/tests`) |
+| `npm run db:types` | Regenera `src/types/database.ts` |
+| `npm test` | Tests de Vitest |
+| `npm run lint` / `npm run typecheck` | Lint y tipos |
+
+Supabase local: API en `http://127.0.0.1:54321`, Studio en `:54323` y Mailpit (los emails de confirmación) en `:54324`.
+
+## Conceptos y reglas de dominio
+
+- **El día siempre es el de la timezone del usuario** (`profiles.timezone`), nunca UTC. En SQL se usa `public.user_today(uid)`.
+- **Las rachas no se guardan.** Se calculan en SQL: `build_streaks()`, `quit_streaks()` y la vista `habit_streaks` (con `security_invoker`). La app solo lee la vista.
+- **build:** un registro por día en `habit_checks(fecha date)`, que es la fecha local en el momento de marcar.
+  - Hoy sin marcar no rompe la racha: se cuenta hasta ayer.
+  - `daily`: días consecutivos con check.
+  - `weekdays` (`dias_semana`, ISO 1 = lunes … 7 = domingo): solo cuentan los días programados. Los demás no suman ni rompen. Un check en un día no programado se guarda, pero no suma.
+  - `times_per_week` (`veces_por_semana`): la semana va de lunes a domingo y se cumple con al menos X checks. La racha es el número de **días marcados** dentro de semanas cumplidas consecutivas, más los de la semana en curso, aunque aún no esté cumplida.
+- **quit:** no tiene checks. Tiene `start_date` y `relapses(ocurrido_en timestamptz)`.
+  - Racha actual = hoy − fecha local de la última recaída (o `start_date` si no hay ninguna). Una recaída hoy deja la racha en 0.
+  - Mejor racha = mayor hueco entre puntos consecutivos (`start_date`, recaídas, hoy).
+  - Las recaídas anteriores a `start_date` se rechazan.
+- **Cambio de timezone:** `habit_checks.fecha` no cambia. Las recaídas se reinterpretan con la timezone actual. Está asumido y testeado.
+- **Marcar días pasados:** se permite hasta 7 días atrás y nunca en el futuro. Lo valida `toggle_check()`.
+- **Integridad:**
+  - FK compuesta `(habit_id, user_id) → habits(id, user_id)`.
+  - Unos triggers impiden checks en hábitos `quit` y recaídas en hábitos `build`.
+- **Timezone al registrarse:**
+  - Email: `signUp` envía la timezone del navegador en `options.data.timezone`, y el trigger `handle_new_user` la guarda.
+  - Google: `TimezoneSync` (en el layout protegido) la fija si el perfil sigue en `UTC`.
+
+## Convenciones
+
+- El código va en inglés. Los textos de la UI y los commits, en español. Las columnas de BD siguen el modelo acordado (`nombre`, `tipo`, `fecha`…).
+- **Todas las tablas llevan RLS.** Cada migración nueva debe activar RLS y crear sus políticas, y añadir sus tests en `supabase/tests`.
+- **Mutaciones:**
+  - Van en Server Actions (`src/actions/*`), validadas con zod (`src/lib/validation`).
+  - Se ejecutan con el cliente de Supabase del usuario, nunca con la service role.
+- Lógica de fechas o rachas: va en SQL, con su test pgTAP. No se duplica en TS.
+- Secretos solo en `.env.local`. `.env.example` documenta las variables y `src/lib/env.ts` las valida.
+- Commits pequeños, en español, con prefijo convencional (`feat`, `fix`, `chore`, `test`, `docs`…).
+
+## Estado de las fases
+
+- [ ] **Fase 1** (en curso): setup, Auth (email + Google, pendiente de credenciales), perfiles con timezone automática, CRUD de hábitos y cálculo de rachas de ambos tipos, con tests.
+- [ ] **Fase 2**: vista "Hoy", marcar con un toque, registrar recaída con confirmación, detalle con heatmap, PWA (manifest + service worker), diseño mobile-first.
+- [ ] **Fase 3**: Web Push (VAPID), `push_subscriptions`, recordatorios a hora fija (`reminders`).
+- [ ] **Fase 4**: motor de recordatorios inteligentes (Edge Function + pg_cron cada 15 min, `notification_log`, reglas 1 a 5).
+- [ ] **Fase 5**: estadísticas, logros, modo oscuro y Capacitor.
+
+### Pendientes y notas
+
+- Google OAuth: crear las credenciales en Google Cloud, rellenar `SUPABASE_AUTH_EXTERNAL_GOOGLE_*` y poner `enabled: true` en `supabase/config.jsonc` (y en el dashboard del proyecto remoto).
+- Todavía no hay un proyecto remoto de Supabase enlazado. Cuando lo haya: `npx supabase link` y `npx supabase db push`.
