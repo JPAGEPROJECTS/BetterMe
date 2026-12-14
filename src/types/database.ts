@@ -45,6 +45,32 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"notification_log": {
+                  Row: {
+                    "enviado_en": string,"fecha_local": string,"habit_id": string | null,"id": string,"tipo": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "enviado_en"?: string,"fecha_local": string,"habit_id"?: string | null,"id"?: string,"tipo": string,"user_id": string
+                  }
+                  Update: {
+                    "enviado_en"?: string,"fecha_local"?: string,"habit_id"?: string | null,"id"?: string,"tipo"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notification_log_habit_id_fkey"
+      columns: ["habit_id"]
+isOneToOne: false
+      referencedRelation: "habit_streaks"
+      referencedColumns: ["habit_id"]
+    },{
+      foreignKeyName: "notification_log_habit_id_fkey"
+      columns: ["habit_id"]
+isOneToOne: false
+      referencedRelation: "habits"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"profiles": {
                   Row: {
                     "created_at": string,"id": string,"max_notifs_dia": number,"nombre": string | null,"quiet_end": string,"quiet_start": string,"timezone": string
@@ -55,6 +81,20 @@ isOneToOne: false
                   }
                   Update: {
                     "created_at"?: string,"id"?: string,"max_notifs_dia"?: number,"nombre"?: string | null,"quiet_end"?: string,"quiet_start"?: string,"timezone"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"push_subscriptions": {
+                  Row: {
+                    "auth": string,"created_at": string,"endpoint": string,"id": string,"last_used_at": string | null,"p256dh": string,"user_agent": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auth": string,"created_at"?: string,"endpoint": string,"id"?: string,"last_used_at"?: string | null,"p256dh": string,"user_agent"?: string | null,"user_id"?: string
+                  }
+                  Update: {
+                    "auth"?: string,"created_at"?: string,"endpoint"?: string,"id"?: string,"last_used_at"?: string | null,"p256dh"?: string,"user_agent"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -79,6 +119,32 @@ isOneToOne: false
       referencedColumns: ["habit_id","user_id"]
     },{
       foreignKeyName: "relapses_habit_fk"
+      columns: ["habit_id","user_id"]
+isOneToOne: false
+      referencedRelation: "habits"
+      referencedColumns: ["id","user_id"]
+    }
+                  ]
+                },"reminders": {
+                  Row: {
+                    "created_at": string,"habit_id": string,"hora_fija": string | null,"id": string,"inteligente": boolean,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"habit_id": string,"hora_fija"?: string | null,"id"?: string,"inteligente"?: boolean,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"habit_id"?: string,"hora_fija"?: string | null,"id"?: string,"inteligente"?: boolean,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reminders_habit_fk"
+      columns: ["habit_id","user_id"]
+isOneToOne: false
+      referencedRelation: "habit_streaks"
+      referencedColumns: ["habit_id","user_id"]
+    },{
+      foreignKeyName: "reminders_habit_fk"
       columns: ["habit_id","user_id"]
 isOneToOne: false
       referencedRelation: "habits"
@@ -130,10 +196,26 @@ isOneToOne: false
               "best_streak": number,"current_streak": number
             }[]
                            },
+"claim_notifications":
+{ Args: { "p_now"?: string }; Returns: {
+              "body": string,"habit_id": string,"tipo": string,"title": string,"url": string,"user_id": string
+            }[]
+                           },
+"due_notifications":
+{ Args: { "p_now"?: string }; Returns: {
+              "body": string,"fecha_local": string,"habit_id": string,"prioridad": number,"tipo": string,"title": string,"url": string,"user_id": string
+            }[]
+                           },
 "habit_streaks_at":
 { Args: { "p_habit_id": string,"p_today": string }; Returns: {
               "best_streak": number,"current_streak": number
             }[]
+                           },
+"in_quiet_hours":
+{ Args: { "p_end": string,"p_start": string,"t": string }; Returns: boolean
+                           },
+"invoke_push_dispatch":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "is_valid_timezone":
 { Args: { "tz": string }; Returns: boolean
@@ -143,8 +225,14 @@ isOneToOne: false
               "best_streak": number,"current_streak": number
             }[]
                            },
+"save_push_subscription":
+{ Args: { "p_auth": string,"p_endpoint": string,"p_p256dh": string,"p_user_agent"?: string }; Returns: string
+                           },
 "scheduled_ordinal":
 { Args: { "d": string,"p_days": (number)[] }; Returns: number
+                           },
+"time_in_window":
+{ Args: { "p_minutes"?: number,"p_start": string,"t": string }; Returns: boolean
                            },
 "toggle_check":
 { Args: { "p_fecha"?: string,"p_habit_id": string }; Returns: boolean
