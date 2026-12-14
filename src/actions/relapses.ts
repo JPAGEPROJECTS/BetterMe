@@ -23,7 +23,7 @@ export async function registerRelapse(_prev: ActionState, form: FormData): Promi
   return { ok: true };
 }
 
-export async function deleteRelapse(relapseId: string, habitId: string): Promise<ActionState> {
+export async function deleteRelapse(relapseId: string): Promise<ActionState> {
   if (!z.uuid().safeParse(relapseId).success) return { error: "Recaída no válida." };
   const supabase = await createClient();
   const { error } = await supabase.from("relapses").delete().eq("id", relapseId);

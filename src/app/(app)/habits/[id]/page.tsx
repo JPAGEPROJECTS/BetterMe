@@ -129,7 +129,7 @@ async function HabitDetail({ params }: { params: PageProps<"/habits/[id]">["para
                   <p>{r.fecha_local}</p>
                   {r.nota && <p className="text-slate-500">{r.nota}</p>}
                 </div>
-                {r.id && <DeleteRelapseButton relapseId={r.id} habitId={habit.id} />}
+                {r.id && <DeleteRelapseButton relapseId={r.id} />}
               </li>
             ))}
           </ul>
