@@ -1,10 +1,48 @@
 @import "tailwindcss";
 
-/* Modo oscuro: fase 5. */
+/* Modo oscuro por clase (.dark en <html>), elegido en Ajustes: sistema, claro u oscuro. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #f8fafc;
   --foreground: #0f172a;
   --surface: #ffffff;
+  color-scheme: light;
+}
+
+/*
+ * En oscuro se invierte la escala slate y se oscurecen los tintes de aviso. Así, los
+ * componentes usan las mismas clases (bg-surface, text-slate-500, ring-slate-200…)
+ * en los dos temas, sin duplicar variantes dark: por todas partes.
+ */
+.dark {
+  --background: #020617;
+  --foreground: #e2e8f0;
+  --surface: #0f172a;
+  color-scheme: dark;
+
+  --color-slate-50: #0b1220;
+  --color-slate-100: #1e293b;
+  --color-slate-200: #273449;
+  --color-slate-300: #334155;
+  --color-slate-400: #64748b;
+  --color-slate-500: #94a3b8;
+  --color-slate-600: #cbd5e1;
+  --color-slate-700: #e2e8f0;
+  --color-slate-800: #f1f5f9;
+  --color-slate-900: #f8fafc;
+
+  --color-emerald-50: #052e2b;
+  --color-emerald-200: #065f46;
+  --color-emerald-700: #6ee7b7;
+  --color-emerald-800: #a7f3d0;
+  --color-rose-50: #3f0d1a;
+  --color-rose-200: #7f1d1d;
+  --color-rose-700: #fda4af;
+  --color-rose-900: #ffe4e6;
+  --color-amber-50: #3a2a05;
+  --color-amber-200: #78520f;
+  --color-amber-900: #fde68a;
 }
 
 @theme inline {
